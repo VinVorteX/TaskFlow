@@ -1,0 +1,127 @@
+You are an expert frontend engineer.  
+Generate a complete production-ready React Frontend for a Todo Application using ONLY:
+- React
+- TypeScript
+- Vite
+- Zustand
+- React Query
+- Axios
+- React Hook Form
+- Zod
+- React Router
+(NO JavaScript files allowed)
+
+────────────────────────────────────────
+📌 REQUIRED FEATURES
+────────────────────────────────────────
+AUTH PAGES
+✔ Signup page  
+✔ Login page  
+✔ Forgot Password page  
+✔ Reset Password page  
+
+TODO PAGES
+✔ Todo List  
+✔ Create Todo  
+✔ Edit Todo  
+✔ Mark Todo Completed/Not Completed  
+✔ Delete Todo  
+
+────────────────────────────────────────
+📌 FRONTEND TECH REQUIREMENTS
+────────────────────────────────────────
+MUST USE:
+
+1. **React Router** for navigation
+2. **Zustand** for global auth state
+   - store token
+   - store user
+   - logout()
+3. **React Query** for all API operations
+4. **Zod** for validating all API responses
+5. **React Hook Form** + zodResolver for all forms
+6. **Axios with interceptors**
+   - attach JWT token automatically
+   - handle 401
+
+────────────────────────────────────────
+📌 UI REQUIREMENTS
+────────────────────────────────────────
+Use TailwindCSS to build a clean, minimal UI with:
+
+- Form components
+- Buttons
+- Navbar
+- TodoCard component
+- Loading + Error UI
+- ProtectedRoute wrapper
+
+────────────────────────────────────────
+📌 FOLDER STRUCTURE (MANDATORY)
+────────────────────────────────────────
+Generate code using this layout:
+
+src/
+  components/
+  pages/
+  routes/
+  store/
+  hooks/
+  lib/
+  schemas/
+  services/
+  App.tsx
+  main.tsx
+
+────────────────────────────────────────
+📌 MANDATORY FILES
+────────────────────────────────────────
+Generate:
+- vite.config.ts
+- tsconfig.json
+- package.json
+- tailwind.config.ts
+- postcss.config.js
+- .env.example
+
+Zustand Store:
+- auth store (token + user + login/logout actions)
+
+React Query Hooks:
+- useSignup
+- useLogin
+- useTodos
+- useCreateTodo
+- useUpdateTodo
+- useDeleteTodo
+- useToggleTodo
+
+Axios Client:
+- /lib/axios.ts with interceptors
+
+Zod Schemas:
+- user schemas
+- todo schemas
+
+Forms:
+- All forms built with React Hook Form + Zod
+
+Routing:
+- Public routes
+- ProtectedRoute wrapper
+- All pages wired into router
+
+────────────────────────────────────────
+📌 ADDITIONAL REQUIREMENTS
+────────────────────────────────────────
+1. TypeScript ONLY (no JS).  
+2. No AI disclaimers.  
+3. Provide a nice clean UI.  
+4. After generating the code, provide:  
+   - Instructions to run frontend  
+   - Example .env  
+   - Example screenshots (optional)  
+
+────────────────────────────────────────
+
+Generate the FULL frontend exactly as requested.
