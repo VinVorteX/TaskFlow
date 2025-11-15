@@ -1,4 +1,5 @@
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
+import axiosInstance from './axios';
 
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
@@ -29,16 +30,25 @@ export const getQueryFn: <T>(options: {
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
-    const res = await fetch(queryKey.join("/") as string, {
-      credentials: "include",
-    });
-
-    if (unauthorizedBehavior === "returnNull" && res.status === 401) {
-      return null;
+    try {
+      let url = Array.isArray(queryKey) 
+        ? (typeof queryKey[0] === 'string' && queryKey.length === 1 
+            ? queryKey[0] 
+            : queryKey.filter(k => typeof k === 'string').join('/'))
+        : String(queryKey);
+      
+      if (url.startsWith('/api/')) {
+        url = url.substring(4);
+      }
+      
+      const response = await axiosInstance.get(url);
+      return response.data;
+    } catch (error: any) {
+      if (unauthorizedBehavior === "returnNull" && error.response?.status === 401) {
+        return null;
+      }
+      throw error;
     }
-
-    await throwIfResNotOk(res);
-    return await res.json();
   };
 
 export const queryClient = new QueryClient({
