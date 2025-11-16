@@ -1,56 +1,22 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { Link, useLocation } from 'wouter';
-import { useMutation } from '@tanstack/react-query';
-import axiosInstance from '@/lib/axios';
-import { useAuthStore } from '@/store/auth';
-import { useToast } from '@/hooks/use-toast';
+import { Link } from 'wouter';
 import { CheckSquare } from 'lucide-react';
-
-const loginSchema = z.object({
-  email: z.string().email('Please enter a valid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
-});
-
-type LoginForm = z.infer<typeof loginSchema>;
+import { useLogin } from '@/hooks/useAuth';
+import { loginFormSchema, type LoginForm } from '@/lib/schemas';
 
 export default function Login() {
-  const [, setLocation] = useLocation();
-  const { setAuth } = useAuthStore();
-  const { toast } = useToast();
+  const loginMutation = useLogin();
 
   const form = useForm<LoginForm>({
-    resolver: zodResolver(loginSchema),
+    resolver: zodResolver(loginFormSchema),
     defaultValues: {
       email: '',
       password: '',
-    },
-  });
-
-  const loginMutation = useMutation({
-    mutationFn: async (data: LoginForm) => {
-      const response = await axiosInstance.post('/auth/login', data);
-      return response.data;
-    },
-    onSuccess: (data) => {
-      setAuth(data.token, data.user);
-      toast({
-        title: 'Login successful',
-        description: 'Welcome back!',
-      });
-      setLocation('/');
-    },
-    onError: (error: any) => {
-      toast({
-        title: 'Login failed',
-        description: error.response?.data?.message || 'Invalid email or password',
-        variant: 'destructive',
-      });
     },
   });
 

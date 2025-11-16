@@ -71,9 +71,14 @@ export default function ForgotPassword() {
         <CardContent>
           {emailSent ? (
             <div className="space-y-4">
-              <p className="text-sm text-center text-muted-foreground">
-                Check your inbox and follow the link to reset your password
-              </p>
+              <div className="space-y-2">
+                <p className="text-sm text-center text-muted-foreground">
+                  Check your inbox and follow the link to reset your password
+                </p>
+                <p className="text-xs text-center text-muted-foreground">
+                  Didn't receive it? Check your spam folder
+                </p>
+              </div>
               <Link href="/login">
                 <Button variant="outline" className="w-full h-12 gap-2" data-testid="button-back-to-login">
                   <ArrowLeft className="w-4 h-4" />

@@ -1,123 +1,24 @@
 import { useState } from 'react';
-import { useQuery, useMutation } from '@tanstack/react-query';
-import { queryClient } from '@/lib/queryClient';
+import { useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { useToast } from '@/hooks/use-toast';
 import { Plus, ListTodo } from 'lucide-react';
-import axiosInstance from '@/lib/axios';
 import TodoCard from '@/components/TodoCard';
-import TodoDialog from '@/components/TodoDialog';
 import Navbar from '@/components/Navbar';
-import type { Todo } from '@shared/schema';
+import { useTodos, useToggleTodo, useDeleteTodo } from '@/hooks/useTodos';
+import type { Todo } from '@/lib/schemas';
 
 export default function TodoList() {
-  const { toast } = useToast();
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
+  const [, setLocation] = useLocation();
   const [deletingTodoId, setDeletingTodoId] = useState<string | null>(null);
 
-  const { data: todos, isLoading } = useQuery<Todo[]>({
-    queryKey: ['/api/todos'],
-  });
-
-  const createTodoMutation = useMutation({
-    mutationFn: async (data: any) => {
-      const response = await axiosInstance.post('/todos', data);
-      return response.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/todos'] });
-      setIsDialogOpen(false);
-      toast({
-        title: 'Todo created',
-        description: 'Your task has been added successfully',
-      });
-    },
-    onError: () => {
-      toast({
-        title: 'Failed to create todo',
-        variant: 'destructive',
-      });
-    },
-  });
-
-  const updateTodoMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: any }) => {
-      const response = await axiosInstance.patch(`/todos/${id}`, data);
-      return response.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/todos'] });
-      setIsDialogOpen(false);
-      setEditingTodo(null);
-      toast({
-        title: 'Todo updated',
-        description: 'Your task has been updated successfully',
-      });
-    },
-    onError: () => {
-      toast({
-        title: 'Failed to update todo',
-        variant: 'destructive',
-      });
-    },
-  });
-
-  const toggleTodoMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const todo = todos?.find((t) => t.id === id);
-      if (!todo) return;
-      const response = await axiosInstance.patch(`/todos/${id}`, {
-        completed: !todo.completed,
-      });
-      return response.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/todos'] });
-    },
-    onError: () => {
-      toast({
-        title: 'Failed to update todo',
-        variant: 'destructive',
-      });
-    },
-  });
-
-  const deleteTodoMutation = useMutation({
-    mutationFn: async (id: string) => {
-      await axiosInstance.delete(`/todos/${id}`);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/todos'] });
-      setDeletingTodoId(null);
-      toast({
-        title: 'Todo deleted',
-        description: 'Your task has been removed',
-      });
-    },
-    onError: () => {
-      toast({
-        title: 'Failed to delete todo',
-        variant: 'destructive',
-      });
-    },
-  });
-
-  const handleCreateTodo = (data: any) => {
-    createTodoMutation.mutate(data);
-  };
-
-  const handleUpdateTodo = (data: any) => {
-    if (editingTodo) {
-      updateTodoMutation.mutate({ id: editingTodo.id, data });
-    }
-  };
+  const { data: todos, isLoading } = useTodos();
+  const toggleTodoMutation = useToggleTodo();
+  const deleteTodoMutation = useDeleteTodo();
 
   const handleEditTodo = (todo: Todo) => {
-    setEditingTodo(todo);
-    setIsDialogOpen(true);
+    setLocation(`/todos/${todo._id}/edit`);
   };
 
   const handleToggleTodo = (id: string) => {
@@ -131,12 +32,12 @@ export default function TodoList() {
   const confirmDelete = () => {
     if (deletingTodoId) {
       deleteTodoMutation.mutate(deletingTodoId);
+      setDeletingTodoId(null);
     }
   };
 
   const openCreateDialog = () => {
-    setEditingTodo(null);
-    setIsDialogOpen(true);
+    setLocation('/todos/create');
   };
 
   const completedCount = todos?.filter((t) => t.completed).length || 0;
@@ -178,7 +79,7 @@ export default function TodoList() {
             <div className="space-y-4">
               {todos.map((todo) => (
                 <TodoCard
-                  key={todo.id}
+                  key={todo._id}
                   todo={todo}
                   onToggle={handleToggleTodo}
                   onEdit={handleEditTodo}
@@ -199,14 +100,6 @@ export default function TodoList() {
             </div>
           )}
         </div>
-
-        <TodoDialog
-          open={isDialogOpen}
-          onOpenChange={setIsDialogOpen}
-          onSubmit={editingTodo ? handleUpdateTodo : handleCreateTodo}
-          todo={editingTodo}
-          isLoading={createTodoMutation.isPending || updateTodoMutation.isPending}
-        />
 
         <AlertDialog open={!!deletingTodoId} onOpenChange={() => setDeletingTodoId(null)}>
           <AlertDialogContent className="max-w-sm">
